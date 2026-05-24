@@ -1,5 +1,13 @@
 # AI-Powered Job Portal & Resume Analyzer
 
+# AI Job Portal & Resume Analyzer
+
+## Live Demo
+🔗 https://gurumurthydupana.pythonanywhere.com
+
+## GitHub Repository
+🔗 https://github.com/gurumurthydupana/ai-job-portal-resume-analyzer
+
 > **Full-stack Django web application** with AI-driven resume analysis, role-based authentication, REST APIs, and automated email notifications.
 
 [![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/)
