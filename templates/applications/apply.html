@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Apply — {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0"><i class="bi bi-send me-2" aria-hidden="true"></i>Apply for {{ job.title }}</h2>
+                    <small>{{ job.company }} · {{ job.location }}</small>
+                </div>
+                <div class="card-body p-4">
+                    <form id="job-application-form" method="post" action="{% url 'apply_to_job' job.id %}"
+                          data-preview-url="{% url 'preview_resume_match' job.id %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        <fieldset class="mb-4">
+                            <legend class="h5 fw-semibold">Choose a resume</legend>
+                            {% if form.resume_source.errors %}
+                                <div id="resume-choice-errors" class="text-danger small mb-2" role="alert" data-resume-field-error>{{ form.resume_source.errors }}</div>
+                            {% endif %}
+                            <div class="border rounded p-3 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" id="resume-source-existing" type="radio" name="resume_source"
+                                           value="existing" {% if not form.existing_resume_name %}disabled{% endif %}
+                                           {% if form.resume_source.value == 'existing' %}checked{% endif %} required>
+                                    <label class="form-check-label fw-semibold" for="resume-source-existing">Use Existing Resume</label>
+                                </div>
+                                {% if form.existing_resume_name %}
+                                    <p class="small text-muted text-break mb-1">{{ form.existing_resume_name }}</p>
+                                    <a href="{% url 'profile_resume' %}" target="_blank" rel="noopener" class="small">Preview profile PDF</a>
+                                {% else %}
+                                    <p class="small text-muted mb-0">No profile resume is available.</p>
+                                {% endif %}
+                            </div>
+                            <div class="border rounded p-3">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" id="resume-source-new" type="radio" name="resume_source"
+                                           value="new" {% if form.resume_source.value == 'new' %}checked{% endif %} required>
+                                    <label class="form-check-label fw-semibold" for="resume-source-new">Upload New Resume</label>
+                                </div>
+                                <label class="form-label" for="{{ form.resume.id_for_label }}">Choose a PDF</label>
+                                {{ form.resume }}
+                                <div id="resume-size-help" class="form-text">PDF only, up to 5 MB. The submitted copy stays with this application.</div>
+                                {% if form.resume.errors %}<div class="text-danger small mt-1" role="alert" data-resume-field-error>{{ form.resume.errors }}</div>{% endif %}
+                                <div class="form-check mt-3">
+                                    {{ form.update_profile_resume }}
+                                    <label class="form-check-label" for="{{ form.update_profile_resume.id_for_label }}">Also make this my profile resume</label>
+                                </div>
+                                {% if form.update_profile_resume.errors %}<div class="text-danger small mt-1" role="alert" data-resume-field-error>{{ form.update_profile_resume.errors }}</div>{% endif %}
+                            </div>
+                        </fieldset>
+                        <section class="mb-4" aria-labelledby="application-match-title">
+                            <h3 id="application-match-title" class="h5 fw-semibold">Resume Match Preview</h3>
+                            <p class="small text-muted">Compare the selected PDF with this job’s listed requirements. You can submit without running the preview.</p>
+                            <button type="button" class="btn btn-outline-primary" id="analyze-application-resume" disabled>
+                                <span data-preview-spinner hidden aria-hidden="true"><span class="spinner-border spinner-border-sm me-1"></span></span>
+                                Analyze Resume Against Job Description
+                            </button>
+                            <noscript><p class="small text-muted mt-2 mb-0">Enable JavaScript to preview your match before applying.</p></noscript>
+                            <p class="small text-muted mt-2 mb-0" role="status" data-preview-status></p>
+                            <div role="alert" data-preview-error></div>
+
+                            <div class="border rounded p-3 mt-3" data-preview-results hidden>
+                                <p class="fw-semibold mb-2" data-preview-score></p>
+                                <div class="progress mb-3" role="progressbar" aria-label="Rule-based resume match"
+                                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-preview-progress>
+                                    <div class="progress-bar" data-preview-bar></div>
+                                </div>
+                                <p class="small text-muted" data-preview-count></p>
+                                <div class="row g-3">
+                                    <div class="col-sm-6">
+                                        <h4 class="h6">Matched Skills</h4>
+                                        <div data-preview-matched></div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <h4 class="h6">Missing Skills</h4>
+                                        <div data-preview-missing></div>
+                                    </div>
+                                </div>
+                                <div class="mt-3" data-preview-advice hidden>
+                                    <h4 class="h6">Resume Improvement Suggestions</h4>
+                                    <ul class="small ps-3 mb-3" data-preview-tips></ul>
+                                    <h4 class="h6">Learning Resources</h4>
+                                    <ul class="small ps-3 mb-0" data-preview-resources></ul>
+                                </div>
+                            </div>
+                        </section>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="{{ form.cover_letter.id_for_label }}">Cover Letter <span class="text-muted">(optional)</span></label>
+                            {{ form.cover_letter }}
+                            {% if form.cover_letter.errors %}<div class="text-danger small mt-1" role="alert">{{ form.cover_letter.errors }}</div>{% endif %}
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send me-2" aria-hidden="true"></i>Submit Application</button>
+                            <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Job Requirements</h3>
+                    {% for skill in job.get_required_skills_list %}
+                        <span class="badge bg-light text-dark border me-1 mb-1">{{ skill }}</span>
+                    {% endfor %}
+                    <hr>
+                    <p class="small text-muted mb-2">{{ job.get_salary_display }} · {{ job.get_employment_type_display }} · {{ job.get_experience_level_display }}</p>
+                    <p class="small text-muted mb-0">The rule-based match is calculated from the PDF you submit.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/application_resume_preview.js' %}" defer></script>
+{% endblock %}

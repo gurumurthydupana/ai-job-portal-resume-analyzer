@@ -14,15 +14,31 @@ venv/
 env/
 .venv/
 ENV/
+.phase*-venv/
 
 # Django
 *.log
-db.sqlite3
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
 media/
+private_resumes/
 staticfiles/
+local-backups/
+backups/
+*.bak
+*.backup
+tmp/
+evidence/
+*.pdf
 
 # Environment variables — NEVER commit these
 .env
+.env.*
+!.env.example
 
 # IDE
 .vscode/

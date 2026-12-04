@@ -1,0 +1,41 @@
+<section class="card border-0 shadow-sm mt-4" id="ai-insights-demo" aria-labelledby="ai-insights-title">
+    <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center gap-2 py-3">
+        <h4 class="h5 mb-0" id="ai-insights-title">
+            <i class="bi bi-stars me-2" aria-hidden="true"></i>AI-Powered Resume Insights
+        </h4>
+        <span class="badge bg-warning text-dark">Demo Mode</span>
+    </div>
+    <div class="card-body">
+        <p class="small text-muted mb-2">Powered by Google Gemini</p>
+        <p class="mb-2">See how Gemini compares skills in context, suggests resume edits, and recommends what to learn next.</p>
+        <p class="small text-muted" id="ai-insights-description">
+            This demo uses a fictional resume and a fictional job description. The insights describe only that example.
+            Your uploaded resume and the selected job's details stay in the rule-based analyzer.
+        </p>
+
+        <form action="{% url 'generate_resume_insights' job.id %}" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="demo">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="consent" value="1"
+                       id="ai-insights-consent" aria-describedby="ai-insights-description" required>
+                <label class="form-check-label" for="ai-insights-consent">
+                    I agree to send the fictional resume and job description to Google Gemini.
+                </label>
+            </div>
+            <button class="btn btn-primary" type="submit" disabled>Generate AI Insights</button>
+        </form>
+        <noscript><p class="small text-muted mt-3 mb-0">Enable JavaScript to use the AI demo.</p></noscript>
+
+        <div class="small text-muted" role="status" aria-atomic="true">
+            <span data-ai-spinner aria-hidden="true" hidden><span class="spinner-border spinner-border-sm me-1"></span></span>
+            <span data-ai-status></span>
+        </div>
+        <div role="alert" data-ai-error></div>
+
+        <div class="border-top mt-4 pt-4" data-ai-results aria-busy="false" hidden>
+            <h5 class="mb-3">Fictional Demo Results</h5>
+            <div data-ai-content></div>
+        </div>
+    </div>
+</section>
