@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job — AI Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-danger text-white p-4">
+                    <h2 class="h3 mb-0"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Delete Job</h2>
+                </div>
+                <div class="card-body p-4">
+                    <p>Are you sure you want to delete <strong>{{ job.title }}</strong> at {{ job.company }}?</p>
+                    <p class="text-muted">Deleting this job also deletes its applications. You can close the posting from the edit page to keep its history.</p>
+                    <form method="post" action="{% url 'delete_job' job.id %}" class="d-flex flex-wrap gap-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Delete Job</button>
+                        <a href="{% url 'my_jobs' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

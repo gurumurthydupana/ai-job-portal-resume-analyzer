@@ -1,18 +1,28 @@
 services:
   - type: web
     name: ai-job-portal
-    env: python
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
     buildCommand: |
-      pip install -r requirements.txt
+      python -m pip install pip==26.3 &&
+      python -m pip install -r requirements.txt &&
+      python -m pip check &&
       python manage.py collectstatic --noinput
-      python manage.py migrate
-    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    # The free demo database is disposable. Migrate the runtime filesystem on startup.
+    startCommand: python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+      - key: DJANGO_PRODUCTION
+        value: "True"
       - key: SECRET_KEY
-        generateValue: true
+        sync: false
       - key: DEBUG
         value: "False"
-      - key: ALLOWED_HOSTS
-        value: ".onrender.com"
+      # Render redirects HTTP at its edge. Verify its proxy behavior in staging
+      # before enabling Django's proxy header, redirect and HSTS settings.
+      - key: SECURE_SSL_REDIRECT
+        value: "False"
       - key: EMAIL_BACKEND
         value: django.core.mail.backends.console.EmailBackend
